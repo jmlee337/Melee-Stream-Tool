@@ -71,7 +71,7 @@ async function getData(scInfo) {
 	if (startup) {
 		//of course, we have to start with the cool intro stuff
 		const allowIntro = scInfo['allowIntro']; //to know if the intro is allowed
-		if (allowIntro) {
+		if (allowIntro && !document.hidden) {
 
 			//this variable is only used in the intro
 			const tournamentName = scInfo['tournamentName'];
@@ -149,10 +149,17 @@ async function getData(scInfo) {
 		//finally out of the intro, now lets start with player 1 first
 		//update player name and team name texts
 		updatePlayerName('p1Wrapper', 'p1Name', 'p1Team', p1Name, p1Team);
-		//sets the starting position for the player text, then fades in and moves the p1 text to the next keyframe
-		gsap.fromTo("#p1Wrapper", 
-			{x: -pMove}, //from
-			{delay: introDelay+.1, x: 0, opacity: 1, ease: "power2.out", duration: fadeInTime}); //to
+
+		if (document.hidden) {
+			const p1WrapperEl = document.getElementById('p1Wrapper');
+			p1WrapperEl.style.opacity = 1;
+			p1WrapperEl.style.x = 0;
+		} else {
+			//sets the starting position for the player text, then fades in and moves the p1 text to the next keyframe
+			gsap.fromTo("#p1Wrapper", 
+				{x: -pMove}, //from
+				{delay: introDelay+.1, x: 0, opacity: 1, ease: "power2.out", duration: fadeInTime}); //to
+		}
 
 		//set the character image and saga icon for the player
 		await updateChar(p1Character, p1Skin, 'p1Character', 'sagaIconP1');
@@ -181,9 +188,15 @@ async function getData(scInfo) {
 
 		//took notes from player 1? well, this is exactly the same!
 		updatePlayerName('p2Wrapper', 'p2Name', 'p2Team', p2Name, p2Team);
-		gsap.fromTo("#p2Wrapper", 
-			{x: pMove},
-			{delay: introDelay+.1, x: 0, opacity: 1, ease: "power2.out", duration: fadeInTime});
+		if (document.hidden) {
+			 const p2WrapperEl = document.getElementById('p2Wrapper');
+			 p2WrapperEl.style.opacity = 1;
+			 p2WrapperEl.style.x = 0;
+		} else {
+			gsap.fromTo("#p2Wrapper", 
+				{x: pMove},
+				{delay: introDelay+.1, x: 0, opacity: 1, ease: "power2.out", duration: fadeInTime});
+		}
 
 		await updateChar(p2Character, p2Skin, 'p2Character', 'sagaIconP2');
 		initCharaFade("#p2Character", "#sagaIconP2");
@@ -215,7 +228,11 @@ async function getData(scInfo) {
 		}
 		//fade them in (but only if round text is not empty)
 		if (round != "") {
-			gsap.to("#overlayRound", {delay: introDelay, opacity: 1, ease: "power2.out", duration: fadeInTime+.2});
+			if (document.hidden) {
+				document.getElementById('overlayRound').style.opacity = 1;
+			} else {
+				gsap.to("#overlayRound", {delay: introDelay, opacity: 1, ease: "power2.out", duration: fadeInTime+.2});
+			}
 		}
 
 		//set the caster info
@@ -296,16 +313,27 @@ async function getData(scInfo) {
 
 		//the [W] and [L] status for grand finals
 		if (p1wlPrev != p1WL) {
-			//move it away!
-			gsap.to("#wlP1", {x: -pMove, opacity: 0, ease: "power1.in", duration: fadeOutTime, onComplete: pwlMoved});
-			function pwlMoved() {
-				//change the thing!
+			if (document.hidden) {
 				updateWL(p1WL, 1);
-				//move it back!
+				const p1WLEl = document.getElementById("wlP1");
+				p1WLEl.style.x = 0;
 				if (p1WL != "Nada") {
-					gsap.to("#wlP1", {delay: .3, x: 0, opacity: 1, ease: "power2.out", duration: fadeInTime});
+					p1WLEl.style.opacity = 1;
 				} else {
-					gsap.to("#wlP1", {x: 0, duration: fadeInTime});
+					p1WLEl.style.opacity = 0;
+				}
+			} else {
+				//move it away!
+				gsap.to("#wlP1", {x: -pMove, opacity: 0, ease: "power1.in", duration: fadeOutTime, onComplete: pwlMoved});
+				function pwlMoved() {
+					//change the thing!
+					updateWL(p1WL, 1);
+					//move it back!
+					if (p1WL != "Nada") {
+						gsap.to("#wlP1", {delay: .3, x: 0, opacity: 1, ease: "power2.out", duration: fadeInTime});
+					} else {
+						gsap.to("#wlP1", {x: 0, duration: fadeInTime});
+					}
 				}
 			}
 			p1wlPrev = p1WL;
@@ -353,13 +381,24 @@ async function getData(scInfo) {
 		}
 
 		if (p2wlPrev != p2WL) {
-			gsap.to("#wlP2", {x: pMove, opacity: 0, ease: "power1.in", duration: fadeOutTime, onComplete: pwlMoved});
-			function pwlMoved() {
+			if (document.hidden) {
 				updateWL(p2WL, 2);
+				const p2WLEl = document.getElementById("wlP2");
+				p2WLEl.style.x = 0;
 				if (p2WL != "Nada") {
-					gsap.to("#wlP2", {delay: .3, x: 0, opacity: 1, ease: "power2.out", duration: fadeInTime});
+					p2WLEl.style.opacity = 1;
 				} else {
-					gsap.to("#wlP2", {x: 0, duration: fadeInTime});
+					p2WLEl.style.opacity = 0;
+				}
+			} else {
+				gsap.to("#wlP2", {x: pMove, opacity: 0, ease: "power1.in", duration: fadeOutTime, onComplete: pwlMoved});
+				function pwlMoved() {
+					updateWL(p2WL, 2);
+					if (p2WL != "Nada") {
+						gsap.to("#wlP2", {delay: .3, x: 0, opacity: 1, ease: "power2.out", duration: fadeInTime});
+					} else {
+						gsap.to("#wlP2", {x: 0, duration: fadeInTime});
+					}
 				}
 			}
 			p2wlPrev = p2WL;
@@ -387,27 +426,45 @@ async function getData(scInfo) {
 		//hide or show score ticks depending of the Best Of status
 		if (bestOfPrev != bestOf) {
 			if (bestOf == "Bo5") {
-				gsap.fromTo('#win3P1',
-					{x: -pMove},
-					{x: 0, opacity: 1, ease: "power2.out", duration: fadeInTime});
-				gsap.fromTo('#win3P2',
-					{x: pMove},
-					{x: 0, opacity: 1, ease: "power2.out", duration: fadeInTime});
-				
-				fadeOut("#bestOf", () => {
+				if (document.hidden) {
+					document.getElementById('win3P1').style.opacity = 1;
+					document.getElementById('win3P1').style.x = -pMove;
+					document.getElementById('win3P2').style.opacity = 1;
+					document.getElementById('win3P2').style.x = pMove;
 					document.getElementById('bestOf').textContent = "Best of 5";
 					fadeIn("#bestOf");
-				});
+				} else {
+					gsap.fromTo('#win3P1',
+						{x: -pMove},
+						{x: 0, opacity: 1, ease: "power2.out", duration: fadeInTime});
+					gsap.fromTo('#win3P2',
+						{x: pMove},
+						{x: 0, opacity: 1, ease: "power2.out", duration: fadeInTime});
+					
+					fadeOut("#bestOf", () => {
+						document.getElementById('bestOf').textContent = "Best of 5";
+						fadeIn("#bestOf");
+					});
+				}
 			} else {
-				gsap.to('#win3P1',
-					{x: -pMove, opacity: 0, ease: "power2.in", duration: fadeInTime});
-				gsap.to('#win3P2',
-					{x: pMove, opacity: 0, ease: "power2.in", duration: fadeInTime});
-
-				fadeOut("#bestOf", () => {
+				if (document.hidden) {
+					document.getElementById('win3P1').style.opacity = 0;
+					document.getElementById('win3P1').style.x = -pMove;
+					document.getElementById('win3P2').style.opacity = 0;
+					document.getElementById('win3P2').style.x = pMove;
 					document.getElementById('bestOf').textContent = "Best of 3";
 					fadeIn("#bestOf");
-				});
+				} else {
+					gsap.to('#win3P1',
+						{x: -pMove, opacity: 0, ease: "power2.in", duration: fadeInTime});
+					gsap.to('#win3P2',
+						{x: pMove, opacity: 0, ease: "power2.in", duration: fadeInTime});
+	
+					fadeOut("#bestOf", () => {
+						document.getElementById('bestOf').textContent = "Best of 3";
+						fadeIn("#bestOf");
+					});
+				}
 			}
 			bestOfPrev = bestOf;
 		}
@@ -493,8 +550,12 @@ function updateScore(pNum, pScore, pColor) {
 	}
 }
 function scoreChange(scoreEL, color) {
-	gsap.to(scoreEL, {fill: "#ffffff", duration: fadeInTime})
-	gsap.to(scoreEL, {delay: fadeInTime, fill: color, duration: fadeInTime})
+	if (document.hidden) {
+		scoreEL.style.fill = color;
+	} else {
+		gsap.to(scoreEL, {fill: "#ffffff", duration: fadeInTime});
+		gsap.to(scoreEL, {delay: fadeInTime, fill: color, duration: fadeInTime});
+	}
 }
 
 //updates the player's text and portrait background colors
@@ -502,8 +563,13 @@ function updateColor(colorID, textID, pColor) {
 	const colorEL = document.getElementById(colorID);
 	const textEL = document.getElementById(textID);
 
-	gsap.to(colorEL, {backgroundColor: getHexColor(pColor), duration: fadeInTime});
-	gsap.to(textEL, {color: getHexColor(pColor), duration: fadeInTime});
+	if (document.hidden) {
+		colorEL.style.backgroundColor = getHexColor(pColor);
+		textEL.style.color = getHexColor(pColor);
+	} else {
+		gsap.to(colorEL, {backgroundColor: getHexColor(pColor), duration: fadeInTime});
+		gsap.to(textEL, {color: getHexColor(pColor), duration: fadeInTime});
+	}
 }
 
 function updateBorder(bestOf) {
@@ -650,49 +716,117 @@ function updateSocialText(textID, textToType, maxSize, wrapper) {
 	resizeText(wrapperEL); //resize it if it overflows
 }
 
+function itemIDToHTMLElements(itemID) {
+	return itemID instanceof HTMLElement
+		? [itemID]
+		: Array
+			.from(document.querySelectorAll(itemID))
+			.filter((el) => el instanceof HTMLElement);
+}
 
 //fade out
 function fadeOut(itemID, funct) {
-	gsap.to(itemID, {opacity: 0, duration: fadeOutTime, onComplete: funct});
+	if (document.hidden) {
+		itemIDToHTMLElements(itemID).forEach((itemEl) => {
+			itemEl.style.opacity = 0;
+		});
+		funct();
+	} else {
+		gsap.to(itemID, {opacity: 0, duration: fadeOutTime, onComplete: funct});
+	}
 }
 
 //fade out but with movement
 function fadeOutMove(itemID, move, funct) {
-	gsap.to(itemID, {x: -move, opacity: 0, ease: "power1.in", duration: fadeOutTime, onComplete: funct});
+	if (document.hidden) {
+		itemIDToHTMLElements(itemID).forEach((itemEl) => {
+			itemEl.style.opacity = 0;
+			itemEl.style.x = -move;
+		});
+		funct();
+	} else {
+		gsap.to(itemID, {x: -move, opacity: 0, ease: "power1.in", duration: fadeOutTime, onComplete: funct});
+	}
 }
 
 //fade out but for character/saga icon
 function fadeOutChara (itemID, sagaID, move, funct) {
-	gsap.to(itemID, {x: -move, opacity: 0, ease: "power1.in", duration: fadeOutTime, onComplete: funct});
-	gsap.to(sagaID, {opacity: 0, ease: "power1.in", duration: fadeOutTime});
+	if (document.hidden) {
+		itemIDToHTMLElements(itemID).forEach((itemEl) => {
+			itemEl.style.opacity = 0;
+			itemEl.style.x = -move;
+		});
+		itemIDToHTMLElements(sagaID).forEach((sagaEl) => {
+			sagaEl.style.opacity = 0;
+		});
+		funct();
+	} else {
+		gsap.to(itemID, {x: -move, opacity: 0, ease: "power1.in", duration: fadeOutTime, onComplete: funct});
+		gsap.to(sagaID, {opacity: 0, ease: "power1.in", duration: fadeOutTime});
+	}
 }
 
 //fade in
 function fadeIn(itemID) {
-	gsap.to(itemID, {delay: .2, opacity: 1, duration: fadeInTime});
+	if (document.hidden) {
+		itemIDToHTMLElements(itemID).forEach((itemEl) => {
+			itemEl.style.opacity = 1;
+		});
+	} else {
+		gsap.to(itemID, {delay: .2, opacity: 1, duration: fadeInTime});
+	}
 }
 
 //fade in but with movement
 function fadeInMove(itemID) {
-	gsap.to(itemID, {delay: .3, x: 0, opacity: 1, ease: "power2.out", duration: fadeInTime});
+	if (document.hidden) {
+		itemIDToHTMLElements(itemID).forEach((itemEl) => {
+			itemEl.style.opacity = 1;
+			itemEl.style.x = 0;
+		});
+	} else {
+		gsap.to(itemID, {delay: .3, x: 0, opacity: 1, ease: "power2.out", duration: fadeInTime});
+	}
 }
 
 //fade in but for the character/saga icon
 function fadeInChara(itemID, sagaID, move = pMove) {
-	gsap.to(itemID, {delay: .2, x: 0, opacity: 1, ease: "power2.out", duration: fadeInTime});
-	gsap.fromTo(sagaID,
-		{x: -move},
-		{delay: .3, x: 0, opacity: .3, ease: "power1.in", duration: fadeOutTime});
+	if (document.hidden) {
+		itemIDToHTMLElements(itemID).forEach((itemEl) => {
+			itemEl.style.opacity = 1;
+			itemEl.style.x = 0;
+		});
+		itemIDToHTMLElements(sagaID).forEach((sagaEl) => {
+			sagaEl.style.opacity = .3;
+			sagaEl.style.x = 0;
+		});
+	} else {
+		gsap.to(itemID, {delay: .2, x: 0, opacity: 1, ease: "power2.out", duration: fadeInTime});
+		gsap.fromTo(sagaID,
+			{x: -move},
+			{delay: .3, x: 0, opacity: .3, ease: "power1.in", duration: fadeOutTime});
+	}
 }
 
 //fade in for the characters when first loading
 function initCharaFade(charaID, sagaID, move = pMove) {
-	gsap.fromTo(charaID,
-		{x: pMove},
-		{delay: introDelay, x: 0, opacity: 1, ease: "power2.out", duration: fadeInTime});
-	gsap.fromTo(sagaID,
-		{x: move},
-		{delay: introDelay+.2, x: 0, opacity: .3, ease: "power2.out", duration: fadeInTime});
+	if (document.hidden) {
+		itemIDToHTMLElements(charaID).forEach((charaEl) => {
+			charaEl.style.opacity = 1;
+			charaEl.style.x = 0;
+		});
+		itemIDToHTMLElements(sagaID).forEach((sagaID) => {
+			sagaID.style.opacity = .3;
+			sagaID.style.x = 0;
+		});
+	} else {
+		gsap.fromTo(charaID,
+			{x: pMove},
+			{delay: introDelay, x: 0, opacity: 1, ease: "power2.out", duration: fadeInTime});
+		gsap.fromTo(sagaID,
+			{x: move},
+			{delay: introDelay+.2, x: 0, opacity: .3, ease: "power2.out", duration: fadeInTime});
+	}
 }
 
 //played when loading the html
@@ -702,21 +836,35 @@ function moveScoresIntro(pNum, bestOf, pWL, move) {
 	const score3EL = document.getElementById('win3P'+pNum);
 	const wlEL = document.getElementById('wlP'+pNum);
 
-	gsap.fromTo(score1EL, 
-		{x:-move},
-		{delay: introDelay+.2, x: 0, opacity: 1, ease: "power2.out", duration: fadeInTime});
-	gsap.fromTo(score2EL, 
-		{x:-move},
-		{delay: introDelay+.4, x: 0, opacity: 1, ease: "power2.out", duration: fadeInTime});
-	if (bestOf == "Bo5") {
-		gsap.fromTo(score3EL, 
+	if (document.hidden) {
+		score1EL.style.opacity = 1;
+		score1EL.style.x = 0;
+		score2EL.style.opacity = 1;
+		score2EL.style.x = 0;
+		score3EL.style.opacity = 1;
+		score3EL.style.x = 0;
+	} else {
+		gsap.fromTo(score1EL, 
 			{x:-move},
-			{delay: introDelay+.6, x: 0, opacity: 1, ease: "power2.out", duration: fadeInTime});
+			{delay: introDelay+.2, x: 0, opacity: 1, ease: "power2.out", duration: fadeInTime});
+		gsap.fromTo(score2EL, 
+			{x:-move},
+			{delay: introDelay+.4, x: 0, opacity: 1, ease: "power2.out", duration: fadeInTime});
+		if (bestOf == "Bo5") {
+			gsap.fromTo(score3EL, 
+				{x:-move},
+				{delay: introDelay+.6, x: 0, opacity: 1, ease: "power2.out", duration: fadeInTime});
+		}
 	}
 	if (pWL == "W" || pWL == "L") {
-		gsap.fromTo(wlEL, 
-			{x:-move},
-			{delay: introDelay+.8, x: 0, opacity: 1, ease: "power2.out", duration: fadeInTime});
+		if (document.hidden) {
+			wlEL.style.opacity = 1;
+			wlEL.style.x = 0;
+		} else {
+			gsap.fromTo(wlEL, 
+				{x:-move},
+				{delay: introDelay+.8, x: 0, opacity: 1, ease: "power2.out", duration: fadeInTime});
+		}
 	}
 
 }
